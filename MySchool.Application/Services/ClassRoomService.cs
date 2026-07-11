@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace MySchool.Application.Services
 {
-    internal class ClassRoomService : IClassRoomService
+    public class ClassRoomService : IClassRoomService
     {
         private readonly IClassRoomRepository _classRoomRepository;
         private readonly IApplicationUserManager _userManager;
@@ -56,8 +56,8 @@ namespace MySchool.Application.Services
                     Grade = c.Grade,
                     ClassTeacherId = c.ClassTeacherId,
                     ClassTeacherName = c.ClassTeacher?.User.UserName,
-                    Created_at = c.Created_at,
-                    Updated_at = c.Updated_at,
+                    CreatedAt = c.CreatedAt,
+                    UpdatedAt = c.UpdatedAt,
                     Students = c.Students?.Select(s => new StudentDto
                     {
                         Id = s.Id,
@@ -87,8 +87,8 @@ namespace MySchool.Application.Services
                     Grade = c.Grade,
                     ClassTeacherId = c.ClassTeacherId,
                     ClassTeacherName = c.ClassTeacher?.User.UserName,
-                    Created_at = c.Created_at,
-                    Updated_at = c.Updated_at,
+                    CreatedAt = c.CreatedAt,
+                    UpdatedAt = c.UpdatedAt,
                     Students = c.Students?.Select(s => new StudentDto
                     {
                         Id = s.Id,
@@ -137,8 +137,8 @@ namespace MySchool.Application.Services
                     Grade = classroom.Grade,
                     ClassTeacherId = classroom.ClassTeacherId,
                     ClassTeacherName = classroom.ClassTeacher?.User.UserName,
-                    Created_at = classroom.Created_at,
-                    Updated_at = classroom.Updated_at,
+                    CreatedAt = classroom.CreatedAt,
+                    UpdatedAt = classroom.UpdatedAt,
                     Students = classroom.Students?.Select(s => new StudentDto
                     {
                         Id = s.Id,
@@ -185,8 +185,8 @@ namespace MySchool.Application.Services
                     Name = dto.Name,
                     Grade = dto.Grade,
                     ClassTeacherId = dto.ClassTeacherId,
-                    Created_at = DateTime.UtcNow,
-                    Updated_at = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
                 };
 
                await _classRoomRepository.AddAsync(classroom); // OR use GenericRepo AddAsync if available
@@ -237,7 +237,7 @@ namespace MySchool.Application.Services
                 classroom.Name = dto.Name;
                 classroom.Grade = dto.Grade;
                 classroom.ClassTeacherId = dto.ClassTeacherId;
-                classroom.Updated_at = DateTime.UtcNow;
+                classroom.UpdatedAt = DateTime.UtcNow;
 
                 await _classRoomRepository.SaveChangesAsync();
 
@@ -249,7 +249,7 @@ namespace MySchool.Application.Services
                     Name = classroom.Name,
                     Grade = classroom.Grade,
                     ClassTeacherId = classroom.ClassTeacherId,
-                    Updated_at = classroom.Updated_at
+                    UpdatedAt = classroom.UpdatedAt
                 };
             }
             catch (Exception ex)

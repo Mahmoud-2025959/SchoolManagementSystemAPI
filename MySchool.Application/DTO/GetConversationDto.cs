@@ -13,6 +13,6 @@ namespace MySchool.Application.DTO
         public string Participant1Name { get; set; }
         public Guid Participant2Id { get; set; }
         public string Participant2Name { get; set; }
-        public DateTime Created_at { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

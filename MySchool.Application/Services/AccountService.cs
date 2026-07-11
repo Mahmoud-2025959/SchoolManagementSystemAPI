@@ -2,17 +2,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Identity.Client;
+
 using MySchool.Application.Contracts;
 using MySchool.Application.DTO.AuthDTO;
 using MySchool.Application.Models;
 using MySchool.Domain.Entities;
-using MySchool.InfraStructure.Contexts;
+using MySchool.Application.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace MySchool.Application.Services
@@ -23,7 +22,7 @@ namespace MySchool.Application.Services
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly RoleManager<ApplicationRole> _roleManager; 
         private readonly ITokenService _tokenService;
-        private readonly AppDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly ILogger<AccountService> _logger;
 
         public AccountService(
@@ -31,7 +30,7 @@ namespace MySchool.Application.Services
             SignInManager<ApplicationUser> signInManager,
             RoleManager<ApplicationRole> roleManager, 
             ITokenService tokenService,
-            AppDbContext context,ILogger<AccountService> logger)
+            IApplicationDbContext context,ILogger<AccountService> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -107,7 +106,7 @@ namespace MySchool.Application.Services
             var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
             if (!result.Succeeded)
             {
-                _logger.LogWarning($"Login failed for user: {request.Email} - Invalid password. Serialized request: {JsonSerializer.Serialize(request)}");
+                _logger.LogWarning("Login failed for user: {Email} - Invalid password", request.Email);
                 throw new UnauthorizedAccessException("Invalid credentials");
             }
             var accessToken = await _tokenService.GenerateAccessTokenAsync(user);

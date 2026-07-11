@@ -32,7 +32,7 @@ namespace MySchool.InfraStructure.Reposatories
                 .Include(c => c.Enrollments)
                 .Include(c => c.Timetables)
                 .Include(c => c.Attendances)
-                .Include(c => c.GradeRecordes)
+                .Include(c => c.GradeRecords)
                 .Include(c => c.Assignments)
                 .Include(c => c.ClassTeacher) 
                 .ToListAsync();

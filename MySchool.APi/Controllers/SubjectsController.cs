@@ -1,103 +1,54 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MySchool.Application.Contracts;
+using MySchool.Application.Commands.Subjects;
 using MySchool.Application.DTO;
+using MySchool.Shared.Wrappers;
+using System.Security.Claims;
 
 namespace MySchool.APi.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class SubjectsController : ControllerBase
+    [Authorize(Roles = "Admin,Teacher")]
+    public class SubjectsController : BaseController
     {
-        private readonly ISubjectService _subjectService;
-        private readonly ILogger<SubjectsController> _logger;
-
-        public SubjectsController(ISubjectService subjectService, ILogger<SubjectsController> logger)
-        {
-            _subjectService = subjectService;
-            _logger = logger;
-        }
-
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            try
-            {
-                var result = await _subjectService.GetAllAsync();
-                if (result == null || !result.Any())
-                {
-                    _logger.LogInformation("No subjects found.");
-                    return NoContent();
-                }
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error while getting all subjects.");
-                return StatusCode(500, "Internal server error.");
-            }
+            var result = await Mediator.Send(new GetAllSubjectsQuery());
+            return Ok(Success(result, BusinessCode.Success));
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(Guid id)
         {
-            try
-            {
-                var result = await _subjectService.GetByIdAsync(id, User);
-                if (result == null)
-                {
-                    _logger.LogWarning("Subject with ID {Id} not found.", id);
-                    return NotFound();
-                }
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error while getting subject with ID {Id}.", id);
-                return StatusCode(500, "Internal server error.");
-            }
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var result = await Mediator.Send(new GetSubjectByIdQuery(userId, id));
+            return Ok(Success(result, BusinessCode.Success));
         }
 
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateSubjectDto dto)
         {
-            try
-            {
-                var created = await _subjectService.CreateAsync(dto, User);
-                if (created == null)
-                {
-                    _logger.LogWarning("Failed to create subject {Name}. It may already exist.", dto.Name);
-                    return BadRequest("Subject name already exists.");
-                }
-
-                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error while creating subject.");
-                return StatusCode(500, "Internal server error.");
-            }
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var command = new CreateSubjectCommand(userId, dto);
+            var result = await Mediator.Send(command);
+            return Ok(Success(result, BusinessCode.Created));
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdateSubjectDto dto)
         {
-            if (id == Guid.Empty) return BadRequest("ID mismatch.");
-
-            var updated = await _subjectService.UpdateAsync(id, dto, User);
-            if (updated == null) return NotFound();
-
-            return Ok(updated);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var command = new UpdateSubjectCommand(userId, id, dto);
+            var result = await Mediator.Send(command);
+            return Ok(Success(result, BusinessCode.Success));
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(Guid id)
         {
-            var deleted = await _subjectService.DeleteAsync(id, User);
-            if (!deleted) return NotFound();
-
-            return NoContent();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            await Mediator.Send(new DeleteSubjectCommand(userId, id));
+            return Ok(Success<object?>(null, BusinessCode.Success));
         }
     }
 }
-

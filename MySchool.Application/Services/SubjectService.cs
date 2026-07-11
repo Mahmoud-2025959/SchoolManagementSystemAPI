@@ -33,8 +33,8 @@ namespace MySchool.Application.Services
                 Id = s.Id,
                 Name = s.Name,
                 Description = s.Description,
-                Created_at = s.Created_at,
-                Updated_at = s.Updated_at,
+                CreatedAt = s.CreatedAt,
+                UpdatedAt = s.UpdatedAt,
                 
             });
         }
@@ -63,8 +63,8 @@ namespace MySchool.Application.Services
                 Id = subject.Id,
                 Name = subject.Name,
                 Description = subject.Description,
-                Created_at = subject.Created_at,
-                Updated_at = subject.Updated_at,
+                CreatedAt = subject.CreatedAt,
+                UpdatedAt = subject.UpdatedAt,
                 UserName = $"{currentUser.firstname} {currentUser.lastname}".Trim()
             };
         }
@@ -95,8 +95,8 @@ namespace MySchool.Application.Services
             {
                 Name = dto.Name,
                 Description = dto.Description,
-                Created_at = DateTime.UtcNow,
-                Updated_at = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
             };
 
             await _subjectRepository.AddAsync(subject);
@@ -107,8 +107,8 @@ namespace MySchool.Application.Services
                 Id = subject.Id,
                 Name = subject.Name,
                 Description = subject.Description,
-                Created_at = subject.Created_at,
-                Updated_at = subject.Updated_at,
+                CreatedAt = subject.CreatedAt,
+                UpdatedAt = subject.UpdatedAt,
                 UserName = $"{currentUser.firstname} {currentUser.lastname}".Trim()
             };
         }
@@ -134,7 +134,7 @@ namespace MySchool.Application.Services
 
             subject.Name = dto.Name;
             subject.Description = dto.Description;
-            subject.Updated_at = DateTime.UtcNow;
+            subject.UpdatedAt = DateTime.UtcNow;
 
             await _subjectRepository.UpdateAsync(subject);
             _logger.LogInformation("Updated subject with ID {Id}", Id);
@@ -144,8 +144,8 @@ namespace MySchool.Application.Services
                 Id = subject.Id,
                 Name = subject.Name,
                 Description = subject.Description,
-                Created_at = subject.Created_at,
-                Updated_at = subject.Updated_at,
+                CreatedAt = subject.CreatedAt,
+                UpdatedAt = subject.UpdatedAt,
                 UserName = $"{currentUser.firstname} {currentUser.lastname}".Trim()
             };
         }

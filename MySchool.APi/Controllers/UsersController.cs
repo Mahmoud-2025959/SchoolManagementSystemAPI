@@ -1,155 +1,49 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MySchool.Application.Contracts;
+using MySchool.Application.Commands.Users;
 using MySchool.Application.DTO;
+using MySchool.Shared.Wrappers;
 
 namespace MySchool.APi.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class UsersController : ControllerBase
+    [Authorize(Roles = "Admin")]
+    public class UsersController : BaseController
     {
-        private readonly IUserService _service;
-        private readonly ILogger<UsersController> _logger;
-
-        public UsersController(IUserService service,ILogger<UsersController> logger)
-        {
-            _service = service;
-            _logger = logger;
-        }
         [HttpGet]
         public async Task<IActionResult> GetAllUsers()
         {
-            if(!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            try
-            {
-                var Result = await _service.GetAllUsers();
-                if (Result == null || !Result.Any())
-                {
-                    _logger.LogInformation("No Users Found");
-                    return NotFound("No Users found.");
-                }
-                return Ok(Result);
-            }catch (Exception ex)
-            {
-                _logger.LogError($"Error occurred while GetAll department: {ex.Message}", ex);
-                return StatusCode(500, "An unexpected error occurred while processing your request. Please try again later.");
-            }
+            var result = await Mediator.Send(new GetAllUsersQuery());
+            return Ok(Success(result, BusinessCode.Success));
         }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(Guid id)
         {
-            if(!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            try
-            {
-                var Result = await _service.GetUserbyId(id);
-                if (Result == null)
-                {
-                    _logger.LogInformation($"No Users With id {id} Found");
-                    return NotFound($"No Users With id {id} Found");
-                }
-                return Ok(Result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error occurred while GetAll department: {ex.Message}", ex);
-                return StatusCode(500, "An unexpected error occurred while processing your request. Please try again later.");
-            }
+            var result = await Mediator.Send(new GetUserByIdQuery(id));
+            return Ok(Success(result, BusinessCode.Success));
         }
+
         [HttpPost]
         public async Task<IActionResult> CreateNewUser([FromBody] CreateNewUserDTO dto)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            try
-            {
-                var Result = await _service.CreateUser(dto);
-                if (Result == null)
-                {
-                    _logger.LogError("New  User creation failed");
-                    return BadRequest("Failed to create User");
-                }
-                return CreatedAtAction(nameof(GetUserById), new { id = Result.Id }, Result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error occurred while adding User: {ex.Message}", ex);
-                return StatusCode(500, "An unexpected error occurred while processing your request. Please try again later.");
-            }
+            var command = new CreateUserCommand(dto);
+            var result = await Mediator.Send(command);
+            return Ok(Success(result, BusinessCode.Created));
         }
+
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserDTO dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-            
-            try
-            {
-                var UpdatedUser = await _service.GetUserbyId(id);
-                if(UpdatedUser == null)
-                {
-                    _logger.LogError("New  User creation failed");
-                    return BadRequest("Failed to create User");
-                }
-               
-                var updateDto = new UpdateUserDTO
-                {
-                   
-                    UserName = dto.UserName,
-                    Role = dto.Role,
-                    PasswordHash = dto.PasswordHash,
-                    Email = dto.Email,
-                    Gender = dto.Gender,
-                    DOB = dto.DOB,
-                    NationalId = dto.NationalId,
-                    Address = dto.Address,
-                    PhoneNumber = dto.PhoneNumber,                  
-                    UpdatedAt =DateTime.UtcNow,
-                    LastActiveTime = DateTime.UtcNow
-                };
-                var updatedSuccesed = await _service.UpdateUser(id,updateDto);
-               
-                return Ok(updatedSuccesed);
-            
-
-            }
-            catch(Exception ex)
-            {
-                _logger.LogError($"Error occurred while Updatting User: {ex.Message}", ex);
-                return StatusCode(500, "An unexpected error occurred while processing your request. Please try again later.");
-            }
+            var command = new UpdateUserCommand(id, dto);
+            var result = await Mediator.Send(command);
+            return Ok(Success(result, BusinessCode.Success));
         }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(Guid id)
         {
-            try
-            {
-                var user = await _service.GetUserbyId(id);
-                if (user == null)
-                {
-                    _logger.LogInformation($"No user found with id {id}");
-                    return NotFound($"No user found with id {id}");
-                }
-
-                await _service.DeleteUser(id);
-                return Ok("Deleted successfully");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error occurred while deleting user with id {id}: {ex.Message}");
-                return StatusCode(500, "An unexpected error occurred while processing your request. Please try again later.");
-            }
-
+            await Mediator.Send(new DeleteUserCommand(id));
+            return Ok(Success<object?>(null, BusinessCode.Success));
         }
-
     }
 }

@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using MySchool.Application.Contracts;
+﻿using MySchool.Application.Contracts;
 using MySchool.Application.DTO;
 using MySchool.Domain.Entities;
 using MySchool.Domain.IReposatories;
@@ -15,51 +14,63 @@ namespace MySchool.Application.Services
     public class EnrollmentService : IEnrollmentService
     {
         private readonly IEnrollmentRepository _enrollmentRepository;
-        private readonly IMapper _mapper;
-
-        public EnrollmentService(IEnrollmentRepository enrollmentRepository, IMapper mapper)
+        public EnrollmentService(IEnrollmentRepository enrollmentRepository)
         {
             _enrollmentRepository = enrollmentRepository;
-            _mapper = mapper;
         }
+
+        private static EnrollmentDto MapToDto(Enrollment e) => new()
+        {
+            Id = e.Id,
+            CreatedAt = e.CreatedAt,
+            ClassRoomId = e.ClassRoomId,
+            ClassRoomName = e.ClassRoom?.Name,
+            StudentId = e.StudentId,
+            StudentName = e.Student?.FullName,
+            IsActive = e.IsActive
+        };
 
         public async Task<EnrollmentDto> GetByIdAsync(Guid id)
         {
             var enrollment = await _enrollmentRepository.GetByIdAsync(id);
-            return _mapper.Map<EnrollmentDto>(enrollment);
+            return MapToDto(enrollment);
         }
 
         public async Task<IEnumerable<EnrollmentDto>> GetAllAsync()
         {
             var enrollments = await _enrollmentRepository.GetAllAsync();
-            return _mapper.Map<IEnumerable<EnrollmentDto>>(enrollments);
+            return enrollments.Select(MapToDto);
         }
 
         public async Task<IEnumerable<EnrollmentDto>> GetByStudentIdAsync(Guid studentId)
         {
             var enrollments = await _enrollmentRepository.GetByStudentIdAsync(studentId);
-            return _mapper.Map<IEnumerable<EnrollmentDto>>(enrollments);
+            return enrollments.Select(MapToDto);
         }
 
         public async Task<IEnumerable<EnrollmentDto>> GetByClassRoomIdAsync(Guid classRoomId)
         {
             var enrollments = await _enrollmentRepository.GetByClassRoomIdAsync(classRoomId);
-            return _mapper.Map<IEnumerable<EnrollmentDto>>(enrollments);
+            return enrollments.Select(MapToDto);
         }
 
         public async Task<EnrollmentDto> CreateAsync(CreateEnrollmentDto createDto)
         {
-            // Check if enrollment already exists
             if (await _enrollmentRepository.ExistsAsync(createDto.ClassRoomId, createDto.StudentId))
             {
                 throw new InvalidOperationException("Student is already enrolled in this classroom.");
             }
 
-            var enrollment = _mapper.Map<Enrollment>(createDto);
-            enrollment.CreatedAt = DateTime.UtcNow;
+            var enrollment = new Enrollment
+            {
+                ClassRoomId = createDto.ClassRoomId,
+                StudentId = createDto.StudentId,
+                IsActive = createDto.IsActive,
+                CreatedAt = DateTime.UtcNow
+            };
 
             var result = await _enrollmentRepository.AddAsync(enrollment);
-            return _mapper.Map<EnrollmentDto>(result);
+            return MapToDto(result);
         }
 
         public async Task<EnrollmentDto> UpdateAsync(Guid id, UpdateEnrollmentDto updateDto)
@@ -68,10 +79,12 @@ namespace MySchool.Application.Services
             if (existingEnrollment == null)
                 throw new KeyNotFoundException($"Enrollment with ID {id} not found.");
 
-            _mapper.Map(updateDto, existingEnrollment);
+            existingEnrollment.ClassRoomId = updateDto.ClassRoomId;
+            existingEnrollment.StudentId = updateDto.StudentId;
+            existingEnrollment.IsActive = updateDto.IsActive;
 
             var result = await _enrollmentRepository.UpdateAsync(existingEnrollment);
-            return _mapper.Map<EnrollmentDto>(result);
+            return MapToDto(result);
         }
 
         public async Task<bool> DeleteAsync(Guid id)

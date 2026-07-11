@@ -1,5 +1,4 @@
-﻿using MathNet.Numerics.Statistics.Mcmc;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using MySchool.Application.Contracts;
 using MySchool.Application.DTO;
@@ -48,7 +47,7 @@ namespace MySchool.Application.Services
                 }
                 var entity = new Attendance
                 {
-                    Created_at = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow,
                     ClassRoomId = dto.ClassRoomId,
                     StudentId = dto.StudentId,
                     CreatedById = currentUser.Id,
@@ -64,7 +63,7 @@ namespace MySchool.Application.Services
                 var result = new GetAttendanceDto
                 {
                     Id = entity.Id,
-                    CreatedAt = entity.Created_at,
+                    CreatedAt = entity.CreatedAt,
                     ClassRoomId = entity.ClassRoomId,
                     ClassRoomName = entity.ClassRoom?.Name,
                     StudentId = entity.StudentId,
@@ -133,7 +132,7 @@ namespace MySchool.Application.Services
                 return list.Select(a => new GetAttendanceDto
                 {
                     Id = a.Id,
-                    CreatedAt = a.Created_at,
+                    CreatedAt = a.CreatedAt,
                     ClassRoomId = a.ClassRoomId,
                     ClassRoomName = a.ClassRoom?.Name,
                     StudentId = a.StudentId,
@@ -176,7 +175,7 @@ namespace MySchool.Application.Services
                 return new GetAttendanceDto
                 {
                     Id = a.Id,
-                    CreatedAt = a.Created_at,
+                    CreatedAt = a.CreatedAt,
                     ClassRoomId = a.ClassRoomId,
                     ClassRoomName = a.ClassRoom?.Name,
                     StudentId = a.StudentId,
@@ -219,7 +218,7 @@ namespace MySchool.Application.Services
                 return list.Select(a => new GetAttendanceDto
                 {
                     Id = a.Id,
-                    CreatedAt = a.Created_at,
+                    CreatedAt = a.CreatedAt,
                     ClassRoomId = a.ClassRoomId,
                     ClassRoomName = a.ClassRoom?.Name,
                     StudentId = a.StudentId,
@@ -262,7 +261,7 @@ namespace MySchool.Application.Services
                 return list.Select(a => new GetAttendanceDto
                 {
                     Id = a.Id,
-                    CreatedAt = a.Created_at,
+                    CreatedAt = a.CreatedAt,
                     ClassRoomId = a.ClassRoomId,
                     ClassRoomName = a.ClassRoom?.Name,
                     StudentId = a.StudentId,
@@ -307,7 +306,7 @@ namespace MySchool.Application.Services
                 return list.Select(a => new GetAttendanceDto
                 {
                     Id = a.Id,
-                    CreatedAt = a.Created_at,
+                    CreatedAt = a.CreatedAt,
                     ClassRoomId = a.ClassRoomId,
                     ClassRoomName = a.ClassRoom?.Name,
                     StudentId = a.StudentId,
@@ -409,7 +408,7 @@ namespace MySchool.Application.Services
                 if (dto.StudentId.HasValue) existing.StudentId = dto.StudentId.Value;
                 if (!string.IsNullOrEmpty(dto.Note)) existing.Note = dto.Note;
 
-                existing.Created_at = DateTime.UtcNow; // or keep original and set UpdatedAt if you have field
+                existing.CreatedAt = DateTime.UtcNow; // or keep original and set UpdatedAt if you have field
 
                 await _repo.UpdateAsync(existing);
                 await _repo.SaveChangesAsync();
@@ -417,7 +416,7 @@ namespace MySchool.Application.Services
                 return new GetAttendanceDto
                 {
                     Id = existing.Id,
-                    CreatedAt = existing.Created_at,
+                    CreatedAt = existing.CreatedAt,
                     ClassRoomId = existing.ClassRoomId,
                     ClassRoomName = existing.ClassRoom?.Name,
                     StudentId = existing.StudentId,

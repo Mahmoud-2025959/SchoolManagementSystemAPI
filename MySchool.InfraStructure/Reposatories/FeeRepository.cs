@@ -31,11 +31,11 @@ namespace MySchool.InfraStructure.Reposatories
         }
 
      
-        public async Task<IEnumerable<Fee>> GetFeesByStudentIdAsync(Guid studentId)
+        public async Task<IEnumerable<Fee>> GetFeesByStudentIdAsync(Guid StudentId)
         {
             return await _context.Fees
-                .Where(f => f.studentId == studentId)
-                .Include(f => f.student) 
+                .Where(f => f.StudentId == StudentId)
+                .Include(f => f.Student) 
                 .ToListAsync();
         }
 
@@ -43,30 +43,30 @@ namespace MySchool.InfraStructure.Reposatories
         public async Task<IEnumerable<Fee>> GetAllFeesWithDetailsAsync()
         {
             return await _context.Fees
-                .Include(f => f.student)
+                .Include(f => f.Student)
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<Fee>> GetByStudentIdAsync(Guid studentId)
+        public async Task<IEnumerable<Fee>> GetByStudentIdAsync(Guid StudentId)
         {
             return await _context.Fees
-                .Where(f => f.studentId == studentId)
+                .Where(f => f.StudentId == StudentId)
                 .Include(f => f.CreatedBy)
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<Fee>> GetUnpaidByStudentIdAsync(Guid studentId)
+        public async Task<IEnumerable<Fee>> GetUnpaidByStudentIdAsync(Guid StudentId)
         {
             return await _context.Fees
-                .Where(f => f.studentId == studentId && !f.IsPaid)
+                .Where(f => f.StudentId == StudentId && !f.IsPaid)
                 .Include(f => f.CreatedBy)
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<Fee>> GetPaidByStudentIdAsync(Guid studentId)
+        public async Task<IEnumerable<Fee>> GetPaidByStudentIdAsync(Guid StudentId)
         {
             return await _context.Fees
-                .Where(f => f.studentId == studentId && f.IsPaid)
+                .Where(f => f.StudentId == StudentId && f.IsPaid)
                 .Include(f => f.CreatedBy)
                 .ToListAsync();
         }
@@ -75,7 +75,7 @@ namespace MySchool.InfraStructure.Reposatories
         {
             return await _context.Fees
                 .Where(f => f.PaidDate >= from && f.PaidDate <= to)
-                .Include(f => f.student)
+                .Include(f => f.Student)
                 .Include(f => f.CreatedBy)
                 .ToListAsync();
         }

@@ -17,7 +17,7 @@ namespace MySchool.InfraStructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.20")
+                .HasAnnotation("ProductVersion", "8.0.28")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -125,6 +125,37 @@ namespace MySchool.InfraStructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("MySchool.Domain.Entities.AcademicYear", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AcademicYears");
+                });
+
             modelBuilder.Entity("MySchool.Domain.Entities.Announcement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -142,11 +173,11 @@ namespace MySchool.InfraStructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("Created_at")
-                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("ExpirationDate")
                         .HasColumnType("datetime2");
@@ -165,12 +196,12 @@ namespace MySchool.InfraStructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Updated_By")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("Updated_at")
-                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -335,11 +366,11 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<Guid>("ClassRoomId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("Created_at")
-                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("Deadline")
                         .HasColumnType("datetime2");
@@ -362,7 +393,7 @@ namespace MySchool.InfraStructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<DateTime>("Updated_at")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -398,9 +429,6 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("Created_at")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Feedback")
                         .HasColumnType("nvarchar(max)");
 
@@ -419,7 +447,7 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<string>("Title")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("Updated_at")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -448,11 +476,11 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<Guid>("ClassRoomId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("Created_at")
-                        .HasColumnType("datetime2");
 
                     b.Property<bool>("IsPresent")
                         .HasColumnType("bit");
@@ -462,6 +490,9 @@ namespace MySchool.InfraStructure.Migrations
 
                     b.Property<Guid>("StudentId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -488,7 +519,7 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<Guid?>("ClassTeacherId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("Created_at")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("Grade")
@@ -503,11 +534,11 @@ namespace MySchool.InfraStructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<DateTime>("Updated_at")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("subjectId")
+                    b.Property<Guid>("SubjectId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -515,7 +546,7 @@ namespace MySchool.InfraStructure.Migrations
 
                     b.HasIndex("ClassTeacherId");
 
-                    b.HasIndex("subjectId");
+                    b.HasIndex("SubjectId");
 
                     b.ToTable("ClassRooms");
                 });
@@ -526,15 +557,18 @@ namespace MySchool.InfraStructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("Created_at")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<Guid>("UserOneId")
                         .HasColumnType("uniqueidentifier");
@@ -574,6 +608,9 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<Guid>("StudentId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ApplicationUserId");
@@ -594,11 +631,11 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<Guid?>("ApplicationUserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("Created_at")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
@@ -613,11 +650,11 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<DateTime?>("PaidDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("Updated_at")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("studentId")
+                    b.Property<Guid>("StudentId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -625,7 +662,7 @@ namespace MySchool.InfraStructure.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.HasIndex("studentId");
+                    b.HasIndex("StudentId");
 
                     b.ToTable("Fees");
                 });
@@ -715,6 +752,9 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<int>("TermNumber")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClassRoomId");
@@ -738,9 +778,6 @@ namespace MySchool.InfraStructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("ApplicationUserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -757,8 +794,6 @@ namespace MySchool.InfraStructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("GuardianUserId");
 
@@ -781,6 +816,9 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<Guid>("ConversationId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
@@ -794,6 +832,9 @@ namespace MySchool.InfraStructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -845,7 +886,7 @@ namespace MySchool.InfraStructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedBy")
@@ -863,6 +904,45 @@ namespace MySchool.InfraStructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("MySchool.Domain.Entities.Semester", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AcademicYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TermNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcademicYearId");
+
+                    b.ToTable("Semesters");
                 });
 
             modelBuilder.Entity("MySchool.Domain.Entities.Student", b =>
@@ -917,9 +997,6 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("Created_at")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -933,9 +1010,6 @@ namespace MySchool.InfraStructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("Updated_at")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -971,9 +1045,10 @@ namespace MySchool.InfraStructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<Guid>("Gender")
+                    b.Property<string>("Gender")
+                        .IsRequired()
                         .HasMaxLength(10)
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -1029,9 +1104,6 @@ namespace MySchool.InfraStructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("Updated_at")
-                        .HasColumnType("datetime2");
-
                     b.HasKey("Id");
 
                     b.HasIndex("ApplicationUserId");
@@ -1051,14 +1123,14 @@ namespace MySchool.InfraStructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("Created_at")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Token")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("Updated_at")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserAgent")
@@ -1080,7 +1152,7 @@ namespace MySchool.InfraStructure.Migrations
                     b.HasOne("MySchool.Domain.Entities.ApplicationRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -1089,7 +1161,7 @@ namespace MySchool.InfraStructure.Migrations
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -1098,7 +1170,7 @@ namespace MySchool.InfraStructure.Migrations
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -1107,13 +1179,13 @@ namespace MySchool.InfraStructure.Migrations
                     b.HasOne("MySchool.Domain.Entities.ApplicationRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -1122,7 +1194,7 @@ namespace MySchool.InfraStructure.Migrations
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -1247,7 +1319,7 @@ namespace MySchool.InfraStructure.Migrations
 
                     b.HasOne("MySchool.Domain.Entities.Subject", "Subject")
                         .WithMany("ClassRooms")
-                        .HasForeignKey("subjectId")
+                        .HasForeignKey("SubjectId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1265,13 +1337,13 @@ namespace MySchool.InfraStructure.Migrations
                         .IsRequired();
 
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", "UserOne")
-                        .WithMany()
+                        .WithMany("ConversationsAsUserOne")
                         .HasForeignKey("UserOneId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", "UserTwo")
-                        .WithMany()
+                        .WithMany("ConversationsAsUserTwo")
                         .HasForeignKey("UserTwoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1320,15 +1392,15 @@ namespace MySchool.InfraStructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("MySchool.Domain.Entities.Student", "student")
+                    b.HasOne("MySchool.Domain.Entities.Student", "Student")
                         .WithMany("Fees")
-                        .HasForeignKey("studentId")
+                        .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("CreatedBy");
 
-                    b.Navigation("student");
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("MySchool.Domain.Entities.Grade", b =>
@@ -1366,7 +1438,7 @@ namespace MySchool.InfraStructure.Migrations
             modelBuilder.Entity("MySchool.Domain.Entities.GradeRecord", b =>
                 {
                     b.HasOne("MySchool.Domain.Entities.ClassRoom", null)
-                        .WithMany("GradeRecordes")
+                        .WithMany("GradeRecords")
                         .HasForeignKey("ClassRoomId")
                         .OnDelete(DeleteBehavior.Restrict);
 
@@ -1409,11 +1481,6 @@ namespace MySchool.InfraStructure.Migrations
 
             modelBuilder.Entity("MySchool.Domain.Entities.Guardian", b =>
                 {
-                    b.HasOne("MySchool.Domain.Entities.ApplicationUser", null)
-                        .WithMany("StudentsGuardians")
-                        .HasForeignKey("ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", "GuardianUser")
                         .WithMany("Guardians")
                         .HasForeignKey("GuardianUserId")
@@ -1440,13 +1507,13 @@ namespace MySchool.InfraStructure.Migrations
                         .IsRequired();
 
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", "Receiver")
-                        .WithMany("Messages")
+                        .WithMany()
                         .HasForeignKey("ReceiverId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("MySchool.Domain.Entities.ApplicationUser", "Sender")
-                        .WithMany()
+                        .WithMany("SentMessages")
                         .HasForeignKey("SenderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1467,6 +1534,17 @@ namespace MySchool.InfraStructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MySchool.Domain.Entities.Semester", b =>
+                {
+                    b.HasOne("MySchool.Domain.Entities.AcademicYear", "AcademicYear")
+                        .WithMany("Semesters")
+                        .HasForeignKey("AcademicYearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AcademicYear");
                 });
 
             modelBuilder.Entity("MySchool.Domain.Entities.Student", b =>
@@ -1540,6 +1618,11 @@ namespace MySchool.InfraStructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MySchool.Domain.Entities.AcademicYear", b =>
+                {
+                    b.Navigation("Semesters");
+                });
+
             modelBuilder.Entity("MySchool.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("Announcements");
@@ -1547,6 +1630,10 @@ namespace MySchool.InfraStructure.Migrations
                     b.Navigation("Attendances");
 
                     b.Navigation("ClassRoomes");
+
+                    b.Navigation("ConversationsAsUserOne");
+
+                    b.Navigation("ConversationsAsUserTwo");
 
                     b.Navigation("CreatedAssignments");
 
@@ -1558,11 +1645,9 @@ namespace MySchool.InfraStructure.Migrations
 
                     b.Navigation("Guardians");
 
-                    b.Navigation("Messages");
+                    b.Navigation("SentMessages");
 
                     b.Navigation("Sessions");
-
-                    b.Navigation("StudentsGuardians");
 
                     b.Navigation("Submissions");
 
@@ -1582,7 +1667,7 @@ namespace MySchool.InfraStructure.Migrations
 
                     b.Navigation("Enrollments");
 
-                    b.Navigation("GradeRecordes");
+                    b.Navigation("GradeRecords");
 
                     b.Navigation("Students");
 

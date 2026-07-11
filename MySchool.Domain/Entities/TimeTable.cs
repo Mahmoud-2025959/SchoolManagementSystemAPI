@@ -1,19 +1,13 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using MySchool.Domain.Common;
 
 namespace MySchool.Domain.Entities
 {
-    public class TimeTable
+    public class TimeTable : BaseEntity
     {
-        [Key]
-        public Guid Id { get; set; }
-
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? UpdatedAt { get; set; }
-
         [Required]
-        public DayOfWeek Day { get; set; }   
+        public DayOfWeek Day { get; set; }
 
         [Required]
         public TimeSpan StartTime { get; set; }
@@ -31,10 +25,8 @@ namespace MySchool.Domain.Entities
         public Guid SubjectId { get; set; }
         public Subject Subject { get; set; }
 
-        // ✅ علاقة المدرّس (اللي أنشأ الجدول)
         [ForeignKey(nameof(CreatedBy))]
         public Guid? CreatedById { get; set; }
         public Teacher? CreatedBy { get; set; }
-        public DateTime Updated_at { get; set; }
     }
 }

@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using MySchool.Domain.Common;
 
 namespace MySchool.Domain.Entities
 {
-    public class GradeRecord
+    public class GradeRecord : BaseEntity
     {
-        public Guid Id { get; set; }
-
         [Range(0, 100)]
         public double Mark { get; set; }
 
@@ -22,10 +16,6 @@ namespace MySchool.Domain.Entities
 
         [Required]
         public Guid CreatedById { get; set; }
-
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-        // 🔗 العلاقات
 
         [Required]
         [ForeignKey(nameof(Subject))]
@@ -45,6 +35,5 @@ namespace MySchool.Domain.Entities
         [ForeignKey(nameof(CreatedBy))]
         public Guid? CreatedByUserId { get; set; }
         public ApplicationUser? CreatedBy { get; set; }
-
     }
 }

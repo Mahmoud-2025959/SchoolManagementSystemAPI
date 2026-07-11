@@ -28,7 +28,7 @@ namespace MySchool.InfraStructure.Reposatories
                 .Include(a => a.ClassRoom)
                 .Include(a => a.CreatedBy)
                 .Where(a => a.StudentId == studentId)
-                .OrderByDescending(a => a.Created_at)
+                .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync();
         }
 
@@ -40,7 +40,7 @@ namespace MySchool.InfraStructure.Reposatories
                 .Include(a => a.ClassRoom)
                 .Include(a => a.CreatedBy)
                 .Where(a => a.ClassRoomId == classRoomId)
-                .OrderByDescending(a => a.Created_at)
+                .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync();
         }
 
@@ -53,20 +53,20 @@ namespace MySchool.InfraStructure.Reposatories
                 .Include(a => a.CreatedBy)
                 .AsQueryable();
 
-            query = query.Where(a => a.Created_at.Date >= from.Date && a.Created_at.Date <= to.Date);
+            query = query.Where(a => a.CreatedAt.Date >= from.Date && a.CreatedAt.Date <= to.Date);
 
             if (classRoomId.HasValue)
                 query = query.Where(a => a.ClassRoomId == classRoomId.Value);
 
-            return await query.OrderByDescending(a => a.Created_at).ToListAsync();
+            return await query.OrderByDescending(a => a.CreatedAt).ToListAsync();
         }
 
         public async Task<int> GetAttendanceCountByStudentIdAsync(Guid studentId, DateTime? from = null, DateTime? to = null)
         {
             var query = _context.Attendances.Where(a => a.StudentId == studentId);
 
-            if (from.HasValue) query = query.Where(a => a.Created_at.Date >= from.Value.Date);
-            if (to.HasValue) query = query.Where(a => a.Created_at.Date <= to.Value.Date);
+            if (from.HasValue) query = query.Where(a => a.CreatedAt.Date >= from.Value.Date);
+            if (to.HasValue) query = query.Where(a => a.CreatedAt.Date <= to.Value.Date);
 
             return await query.CountAsync();
         }
@@ -75,8 +75,8 @@ namespace MySchool.InfraStructure.Reposatories
         {
             var query = _context.Attendances.Where(a => a.ClassRoomId == classRoomId);
 
-            if (from.HasValue) query = query.Where(a => a.Created_at.Date >= from.Value.Date);
-            if (to.HasValue) query = query.Where(a => a.Created_at.Date <= to.Value.Date);
+            if (from.HasValue) query = query.Where(a => a.CreatedAt.Date >= from.Value.Date);
+            if (to.HasValue) query = query.Where(a => a.CreatedAt.Date <= to.Value.Date);
 
             return await query.CountAsync();
         }

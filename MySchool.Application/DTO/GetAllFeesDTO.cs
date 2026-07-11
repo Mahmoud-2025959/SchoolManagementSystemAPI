@@ -12,8 +12,8 @@ namespace MySchool.Application.DTO
     public class GetAllFeesDTO
     {
         public Guid Id { get; set; }
-        public DateTime? Created_at { get; set; }
-        public DateTime? Updated_at { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal PaidAmount { get; set; }

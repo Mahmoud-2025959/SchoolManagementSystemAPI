@@ -1,18 +1,11 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using MySchool.Domain.Common;
 
 namespace MySchool.Domain.Entities
 {
-    public class Guardian
+    public class Guardian : BaseEntity
     {
-        public Guid Id { get; set; }
-
-        [Required]
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-        public DateTime? UpdatedAt { get; set; }
-
         [Required]
         [ForeignKey(nameof(GuardianUser))]
         public Guid GuardianUserId { get; set; }
@@ -23,6 +16,6 @@ namespace MySchool.Domain.Entities
         public Guid StudentId { get; set; }
         public Student Student { get; set; }
 
-        public bool IsPrimaryGuardian { get; set; } = false;  
+        public bool IsPrimaryGuardian { get; set; } = false;
     }
 }

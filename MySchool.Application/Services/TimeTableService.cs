@@ -439,7 +439,7 @@ namespace MySchool.Application.Services
                 timetable.ClassRoomId = dto.ClassRoomId;
                 timetable.CreatedById = dto.CreatedById;
                 timetable.IsBreak = dto.IsBreak;
-                timetable.Updated_at = DateTime.UtcNow;
+                timetable.UpdatedAt = DateTime.UtcNow;
 
                 await _service.UpdateAsync(timetable);
                 await _service.SaveChangesAsync();

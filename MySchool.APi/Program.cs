@@ -1,141 +1,112 @@
-using FluentValidation;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
+using AspNetCoreRateLimit;
 using Microsoft.OpenApi.Models;
-using MySchool.Application.Configration;
-using MySchool.Application.DTO.AuthDTO;
-using MySchool.Application.Validators;
-using MySchool.Domain.Entities;
-using MySchool.InfraStructure.Configrations;
-using MySchool.InfraStructure.Contexts;
-using System.Text;
+using MySchool.APi;
+using MySchool.APi.Middleware;
+using MySchool.Application;
+using MySchool.Application.Common.Models.Settings;
+using MySchool.InfraStructure;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddInfraConfiguration(builder.Configuration);
-builder.Services.AddApplication();
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Program>());
-//builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
-//{
-//    options.Password.RequiredLength = 6;
-//    options.Password.RequireDigit = false;
-//    options.Password.RequireLowercase = false;
-//    options.Password.RequireUppercase = false;
-//    options.Password.RequireNonAlphanumeric = false;
-//    options.User.RequireUniqueEmail = true;
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("System", Serilog.Events.LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .Enrich.WithEnvironmentName()
+    .WriteTo.Console()
+    .WriteTo.File(path: "logs/api-.log",
+        retainedFileCountLimit: 30,
+        fileSizeLimitBytes: 104857600,
+        rollingInterval: RollingInterval.Day)
+    .CreateLogger();
 
-//})
-//.AddEntityFrameworkStores<AppDbContext>()  
-//.AddDefaultTokenProviders();
-builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
-    .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders();
-builder.Services.AddValidatorsFromAssemblyContaining<UpdateUserProfileModelValidator>();
-builder.Services.AddMediatR(cfg =>
+builder.Host.UseSerilog();
+
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
+builder.Services
+    .AddControllers()
+    .AddApplicationPart(typeof(Program).Assembly);
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
 {
-    cfg.RegisterServicesFromAssembly(typeof(RegisterCommand).Assembly);
-});
-
-//builder.Services.AddValidatorsFromAssemblyContaining<UpdateUserProfileModelValidator>();
-
-
-var JWTOPTIONS = builder.Configuration.GetSection("Jwt").Get<JwtOptions>();
-builder.Services.AddSingleton(JWTOPTIONS);
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-}).AddJwtBearer(options =>
-{
-    options.SaveToken = true;
-    options.RequireHttpsMetadata = false;
-    options.TokenValidationParameters = new TokenValidationParameters
+    options.SwaggerDoc("v1", new OpenApiInfo
     {
-        ValidateIssuer = true,
-        ValidIssuer = JWTOPTIONS.Issuer,
-        ValidateAudience = true,
-        ValidAudience = JWTOPTIONS.Audience,
-        ValidateLifetime = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JWTOPTIONS.SigningKey)),
-        ClockSkew = TimeSpan.Zero
-    };
-    options.Events = new JwtBearerEvents
-    {
-        OnAuthenticationFailed = context =>
-        {
-            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
-            logger.LogError($" JWT Authentication failed: {context.Exception.Message}");
-            return Task.CompletedTask;
-        }   
-    };
-});
-
-
-builder.Services.AddSwaggerGen(swagger =>
-{
-    swagger.SwaggerDoc("v1", new OpenApiInfo
-    {
+        Title = "MySchool API",
         Version = "v1",
-        Title = "ASP.NET 8 WeB Api  ",
-        Description = "AssesmentApplication"
+        Description = "School Management System API"
     });
 
-
-    swagger.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    options.AddSecurityDefinition(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
     {
         Name = "Authorization",
         Type = SecuritySchemeType.Http,
-        Scheme = JwtBearerDefaults.AuthenticationScheme,
+        Scheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme,
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
         Description = "Enter 'Bearer' [space] and then your token"
     });
 
-    swagger.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
             new OpenApiSecurityScheme
             {
-
-            Reference = new OpenApiReference
-            {
-                Type = ReferenceType.SecurityScheme,
-                Id = "Bearer"
-            },
-            Scheme = "bearer",
-            Name = "Bearer",
-            In = ParameterLocation.Header
-
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme
+                }
             },
             Array.Empty<string>()
         }
     });
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
-// Add services to the container.
+builder.Services.AddResponseCaching();
+builder.Services.AddCustomRateLimiting(builder.Configuration);
 
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "V1");
+    });
 }
 
-app.UseHttpsRedirection();
+app.UseRouting();
 
+app.UseCors("AllowAll");
 
-app.UseAuthentication(); 
+app.UseCorrelationId();
+
+app.UseExceptionHandling();
+
+app.UseIpRateLimiting();
+
+app.UseResponseCaching();
+
+app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();

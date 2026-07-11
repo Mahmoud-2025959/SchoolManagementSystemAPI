@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using MySchool.Domain.Common;
 
 namespace MySchool.Domain.Entities
 {
-    public class Teacher
+    public class Teacher : BaseEntity
     {
-        public Guid Id { get; set; }
-
         [Required, MaxLength(150)]
         public string FullName { get; set; }
 
@@ -22,13 +19,10 @@ namespace MySchool.Domain.Entities
         public DateTime DOB { get; set; }
 
         [Required, MaxLength(10)]
-        public Guid Gender { get; set; }
+        public string Gender { get; set; }
 
         [MaxLength(300)]
         public string? Address { get; set; }
-
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? UpdatedAt { get; set; }
 
         [ForeignKey(nameof(User))]
         public Guid UserId { get; set; }

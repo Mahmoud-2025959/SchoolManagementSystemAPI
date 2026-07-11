@@ -39,7 +39,7 @@ namespace MySchool.Application.Services
                 UserOneId = dto.Participant1Id,
                 UserTwoId = dto.Participant2Id,
                  CreatedBy = creator,
-                Created_at = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow
             };
 
             await _conversationRepository.AddAsync(conversation);
@@ -54,7 +54,7 @@ namespace MySchool.Application.Services
                 Participant1Name = user1?.UserName ?? "Unknown",
                 Participant2Id = conversation.UserTwoId,
                 Participant2Name = user2?.UserName ?? "Unknown",
-                Created_at = conversation.Created_at
+                CreatedAt = conversation.CreatedAt
             };
         }
 
@@ -75,7 +75,7 @@ namespace MySchool.Application.Services
                     Participant1Name = user1?.UserName ?? "Unknown",
                     Participant2Id = conv.UserTwoId,
                     Participant2Name = user2?.UserName ?? "Unknown",
-                    Created_at = conv.Created_at
+                    CreatedAt = conv.CreatedAt
                 });
             }
 

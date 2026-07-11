@@ -1,24 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using MySchool.Domain.Common;
 
 namespace MySchool.Domain.Entities
 {
-    public class RefreshToken
+    public class RefreshToken : BaseEntity
     {
-        [Key]
-        public Guid Id { get; set; }
         public string CreatedBy { get; set; } = string.Empty;
-        public DateTime UpdatedAt { get; set; }
         public string? UpdatedBy { get; set; }
 
         public string Token { get; set; } = string.Empty;
         public DateTime ExpiryDate { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public bool IsActive { get; set; }
         public bool IsRevoked { get; set; }

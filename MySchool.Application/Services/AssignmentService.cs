@@ -53,7 +53,7 @@ namespace MySchool.Application.Services
                     SubjectId = dto.SubjectId,
                     ClassRoomId = dto.ClassRoomId,
                     CreatedById = currentUser.Id,
-                    Created_at = DateTime.Now
+                    CreatedAt = DateTime.Now
                 };
 
                 await _repository.AddAsync(entity);
@@ -228,7 +228,7 @@ namespace MySchool.Application.Services
                 assignment.Deadline = dto.Deadline;
                 assignment.SubjectId = dto.SubjectId;
                 assignment.ClassRoomId = dto.ClassRoomId;
-                assignment.Updated_at = DateTime.Now;
+                assignment.UpdatedAt = DateTime.UtcNow;
 
                 await _repository.UpdateAsync(assignment);
                 _logger.LogInformation("Assignment {Id} updated.", id);

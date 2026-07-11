@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using MySchool.Application.Common.Interfaces;
 using MySchool.Domain.Entities;
 using System;
 using System.Linq;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace MySchool.InfraStructure.Contexts
 {
-    public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
+    public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>, IApplicationDbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -33,14 +34,16 @@ namespace MySchool.InfraStructure.Contexts
         public DbSet<Conversation> Conversations { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<AcademicYear> AcademicYears { get; set; }
+        public DbSet<Semester> Semesters { get; set; }
 
         // ============================
-        // ✅ SaveChangesAsync for UpdatedAt
+        // ✅ SaveChangesAsync with Transaction
         // ============================
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             var modifiedEntries = ChangeTracker.Entries()
-                .Where(x => x.State == EntityState.Modified && x.Entity is { });
+                .Where(x => x.State == EntityState.Modified);
 
             foreach (var entry in modifiedEntries)
             {
@@ -51,7 +54,18 @@ namespace MySchool.InfraStructure.Contexts
                 }
             }
 
-            return base.SaveChangesAsync(cancellationToken);
+            using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                var result = await base.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                throw;
+            }
         }
 
         // ============================
@@ -176,9 +190,9 @@ namespace MySchool.InfraStructure.Contexts
             // Fee
             // ----------------------------
             modelBuilder.Entity<Fee>()
-                .HasOne(f => f.student)
+                .HasOne(f => f.Student)
                 .WithMany(s => s.Fees)
-                .HasForeignKey(f => f.studentId)
+                .HasForeignKey(f => f.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Fee>()

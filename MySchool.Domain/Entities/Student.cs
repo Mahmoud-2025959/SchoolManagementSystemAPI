@@ -1,18 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
+using MySchool.Domain.Common;
 
 namespace MySchool.Domain.Entities
 {
-    public class Student
+    public class Student : BaseEntity
     {
-        public Guid Id { get; set; }
-
         [Required, MaxLength(200)]
         public string FullName { get; set; }
 
@@ -37,9 +30,5 @@ namespace MySchool.Domain.Entities
         [ForeignKey(nameof(ClassRoom))]
         public Guid? ClassRoomId { get; set; }
         public ClassRoom? ClassRoom { get; set; }
-
-       
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? UpdatedAt { get; set; }
     }
 }

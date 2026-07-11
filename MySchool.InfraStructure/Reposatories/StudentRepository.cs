@@ -79,7 +79,7 @@ namespace MySchool.InfraStructure.Reposatories
             {
                 _logger.LogInformation("Checking unpaid fees for StudentId: {studentId}", studentId);
                 return _Context.Fees
-                               .AnyAsync(f => f.studentId == studentId && !f.IsPaid);
+                               .AnyAsync(f => f.StudentId == studentId && !f.IsPaid);
             }
             catch (Exception ex)
             {

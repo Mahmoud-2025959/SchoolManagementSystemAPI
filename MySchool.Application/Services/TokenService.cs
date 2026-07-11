@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using MySchool.Application.Contracts;
-using MySchool.Application.DTO.AuthDTO;
+using MySchool.Application.Common.Models.Settings;
 using MySchool.Domain.Entities;
-using MySchool.InfraStructure.Contexts;
+using MySchool.Application.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -21,10 +21,10 @@ namespace MySchool.Application.Services
     public class TokenService :ITokenService
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly JwtOptions _jwtSettings;
-        private readonly AppDbContext _context;
+        private readonly IOptions<JwtOptions> _jwtSettings;
+        private readonly IApplicationDbContext _context;
 
-        public TokenService(UserManager<ApplicationUser> userManager, JwtOptions jwtOptions, AppDbContext context)
+        public TokenService(UserManager<ApplicationUser> userManager, IOptions<JwtOptions> jwtOptions, IApplicationDbContext context)
         {
             _userManager = userManager;
             _jwtSettings = jwtOptions;
@@ -42,15 +42,14 @@ namespace MySchool.Application.Services
                 new Claim(ClaimTypes.Name, user.UserName ?? string.Empty)
             };
             Claims.AddRange(Roles.Select(r => new Claim(ClaimTypes.Role, r)));
-
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SigningKey));
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Value.SigningKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
-                issuer: _jwtSettings.Issuer,
-                audience: _jwtSettings.Audience,
+                issuer: _jwtSettings.Value.Issuer,
+                audience: _jwtSettings.Value.Audience,
                 claims: Claims,
-                expires: DateTime.UtcNow.AddMinutes(_jwtSettings.DurationInMinutes),
+                expires: DateTime.UtcNow.AddMinutes(_jwtSettings.Value.DurationInMinutes),
                 signingCredentials: creds);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
@@ -63,7 +62,11 @@ namespace MySchool.Application.Services
             {
                 Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
                 UserId = user.Id,
-                ExpiryDate = DateTime.UtcNow.AddMinutes(_jwtSettings.DurationInMinutes)
+                ExpiryDate = DateTime.UtcNow.AddMinutes(_jwtSettings.Value.DurationInMinutes),
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                IsActive = true,
+                IsRevoked = false
             };
 
             _context.RefreshTokens.Add(token);

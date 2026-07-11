@@ -5,7 +5,7 @@ using MySchool.Application.Contracts;
 using MySchool.Application.DTO.AuthDTO;
 using MySchool.Application.Models;
 using MySchool.Domain.Entities;
-using MySchool.InfraStructure.Contexts;
+using MySchool.Application.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,11 +16,11 @@ namespace MySchool.Application.Services
 {
     public class UserProfileService : IUserProfileService
     {
-        private readonly AppDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly IValidator<UpdateUserProfileModel> _updateValidator;
         private readonly ILogger<UserProfileService> _logger;
 
-        public UserProfileService(AppDbContext context, IValidator<UpdateUserProfileModel> updateValidator,ILogger<UserProfileService> logger)
+        public UserProfileService(IApplicationDbContext context, IValidator<UpdateUserProfileModel> updateValidator,ILogger<UserProfileService> logger)
         {
             _context = context;
             _updateValidator = updateValidator;

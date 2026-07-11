@@ -60,8 +60,8 @@ namespace MySchool.Application.Services
                 AttachmentUrl = dto.AttachmentUrl,
                 AudienceType = dto.AudienceType,
                 CreatedById = currentUser.Id,
-                Created_at = DateTime.Now,
-                Updated_at = DateTime.Now,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
                  
             };
 
@@ -76,7 +76,7 @@ namespace MySchool.Application.Services
                 Content = announcement.Content,
                 CreatedById = announcement.CreatedById,
                 CreatedByName= $"{currentUser.firstname} {currentUser.lastname}".Trim(),
-                Created_at = announcement.Created_at
+                CreatedAt = announcement.CreatedAt
             };
         }
 
@@ -108,7 +108,7 @@ namespace MySchool.Application.Services
                     AudienceType = announcement.AudienceType,
                     CreatedById = announcement.CreatedById,
                     CreatedByName = createdByName,
-                    Created_at = announcement.Created_at
+                    CreatedAt = announcement.CreatedAt
                 });
             }
 
@@ -149,7 +149,7 @@ namespace MySchool.Application.Services
                 AudienceType = a.AudienceType,
                 CreatedById = currentUser.Id,
                 CreatedByName = $"{currentUser.firstname} {currentUser.lastname}".Trim(),
-                Created_at = a.Created_at
+                CreatedAt = a.CreatedAt
             };
         }
 
@@ -221,7 +221,7 @@ namespace MySchool.Application.Services
             entity.AttachmentUrl = dto.AttachmentUrl ?? entity.AttachmentUrl;
 
             // ✅ Set update audit fields correctly
-            entity.Updated_at = DateTime.UtcNow; // Use UTC
+            entity.UpdatedAt = DateTime.UtcNow; // Use UTC
             entity.Updated_By = currentUser.Id.ToString()   ; // Store user ID, not name
 
             await _repo.UpdateAsync(entity);
@@ -243,12 +243,12 @@ namespace MySchool.Application.Services
                 // Creator information (should remain unchanged)
                 CreatedById = entity.CreatedById,
                 CreatedByName = entity.CreatedBy?.UserName ?? "N/A", // Load from navigation property
-                Created_at = entity.Created_at,
+                CreatedAt = entity.CreatedAt,
 
                 // ✅ Updater information (new fields you should add to DTO)
                 UpdatedById = currentUser.Id,
                 UpdatedByName = $"{currentUser.firstname} {currentUser.lastname}".Trim(),
-                Updated_at = entity.Updated_at
+                UpdatedAt = entity.UpdatedAt
             };
         }
 
@@ -309,7 +309,7 @@ namespace MySchool.Application.Services
                     AudienceType = a.AudienceType,
                     CreatedById = currentUser.Id,
                     CreatedByName = $"{currentUser.firstname} {currentUser.lastname}".Trim(),
-                    Created_at = a.Created_at
+                    CreatedAt = a.CreatedAt
                 });
             }
             catch (Exception ex)
@@ -357,7 +357,7 @@ namespace MySchool.Application.Services
                     AudienceType = a.AudienceType,
                     CreatedById = a.CreatedById,
                     CreatedByName = a.CreatedBy.UserName,
-                    Created_at = a.Created_at
+                    CreatedAt = a.CreatedAt
                 });
             }
             catch (Exception ex)
@@ -391,7 +391,7 @@ namespace MySchool.Application.Services
                     AudienceType = a.AudienceType,
                     CreatedById = a.CreatedById,
                     CreatedByName = a.CreatedBy?.UserName ?? "N/A",
-                    Created_at = a.Created_at
+                    CreatedAt = a.CreatedAt
                 });
             }
             catch (Exception ex)
@@ -425,7 +425,7 @@ namespace MySchool.Application.Services
                     AudienceType = a.AudienceType,
                     CreatedById = a.CreatedById,
                     CreatedByName = a.CreatedBy?.UserName ?? "N/A",
-                    Created_at = a.Created_at
+                    CreatedAt = a.CreatedAt
                 });
             }
             catch (Exception ex)

@@ -19,9 +19,9 @@ namespace MySchool.Application.DTO
         public string? AudienceType { get; set; }
         public Guid CreatedById { get; set; }
         public string CreatedByName { get; set; } 
-        public DateTime Created_at { get; set; }
+        public DateTime CreatedAt { get; set; }
         public Guid UpdatedById { get; internal set; }
         public string UpdatedByName { get; internal set; }
-        public DateTime Updated_at { get; internal set; }
+        public DateTime? UpdatedAt { get; internal set; }
     }
 }

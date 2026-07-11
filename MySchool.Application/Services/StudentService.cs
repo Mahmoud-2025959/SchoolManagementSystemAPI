@@ -62,8 +62,8 @@ namespace MySchool.Application.Services
                     FilePath = sub.FilePath,
                     AssignmentId = sub.AssignmentId,
                     CreatedById = sub.CreatedById,
-                    Created_at = DateTime.UtcNow,
-                    Updated_at = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
                 }).ToList()
             };
 

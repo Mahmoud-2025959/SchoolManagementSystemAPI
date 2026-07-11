@@ -28,10 +28,10 @@ namespace MySchool.Application.Services
                 PaidAmount= userDto.PaidAmount,
                 PaidDate= userDto.PaidDate,
                 Description = userDto.Description ?? "No description",
-                studentId = userDto.StudentId,
+                StudentId = userDto.StudentId,
                 CreatedById = userDto.CreatedById,
-                Created_at = DateTime.Now,
-                Updated_at = DateTime.Now,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
                 IsPaid = userDto.PaidAmount > 0 ? true : false
 
 
@@ -64,13 +64,13 @@ namespace MySchool.Application.Services
                     Id = f.Id,
                     CreatedById = f.CreatedById,
                     CreatedByUserName = f.CreatedBy.UserName,
-                    Created_at = DateTime.Now,
+                    CreatedAt = f.CreatedAt,
                     Description = f.Description ?? "No Description",
                     PaidAmount = f.PaidAmount,
                     PaidDate = f.PaidDate,
-                    StudentId = f.studentId,
-                    StudentName = f.student.FullName,
-                    Updated_at = f.Updated_at,
+                    StudentId = f.StudentId,
+                    StudentName = f.Student.FullName,
+                    UpdatedAt = f.UpdatedAt,
                     IsPaid = f.IsPaid,
 
 
@@ -90,9 +90,9 @@ namespace MySchool.Application.Services
             return Recall;
         }
 
-        public async Task<IEnumerable<Fee>> GetFeesByStudentIdAsync(Guid studentId)
+        public async Task<IEnumerable<Fee>> GetFeesByStudentIdAsync(Guid StudentId)
         {
-           var Recall = await _feeRepository.GetFeesByStudentIdAsync(studentId);
+           var Recall = await _feeRepository.GetFeesByStudentIdAsync(StudentId);
             if (Recall == null)
                 throw new ArgumentException("Not Found");
             return Recall;
@@ -116,9 +116,9 @@ namespace MySchool.Application.Services
             ExcittngFee.PaidDate = dto.PaidDate;
             ExcittngFee.PaidAmount = dto.PaidAmount;
             ExcittngFee.Description = dto.Description;
-            ExcittngFee.studentId= dto.StudentId;
+            ExcittngFee.StudentId= dto.StudentId;
             ExcittngFee.CreatedById = dto.CreatedById;
-            ExcittngFee.Updated_at = DateTime.UtcNow;
+            ExcittngFee.UpdatedAt = DateTime.UtcNow;
             ExcittngFee.IsPaid = dto.PaidAmount > 0 ? true : false;
 
             await _repository.UpdateAsync(ExcittngFee);
